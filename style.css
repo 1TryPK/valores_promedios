@@ -1,0 +1,296 @@
+:root {
+  --bg: #f4f6f9;
+  --card-bg: #ffffff;
+  --primary: #1e3a8a;
+  --primary-light: #eff6ff;
+  --border: #e2e8f0;
+  --text: #1e293b;
+  --muted: #64748b;
+  --highlight-row: #fefce8;
+  --highlight-border: #eab308;
+}
+
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+}
+
+body {
+  background-color: var(--bg);
+  color: var(--text);
+  line-height: 1.5;
+}
+
+/* Navbar */
+.navbar {
+  background-color: var(--primary);
+  color: white;
+  padding: 1rem 2rem;
+  box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+}
+
+.nav-container {
+  max-width: 1440px;
+  margin: 0 auto;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 1rem;
+}
+
+.navbar h1 {
+  font-size: 1.25rem;
+  font-weight: 600;
+}
+
+.tabs {
+  display: flex;
+  gap: 0.5rem;
+}
+
+.tab-btn {
+  background: rgba(255, 255, 255, 0.15);
+  border: none;
+  color: white;
+  padding: 0.5rem 1.25rem;
+  border-radius: 6px;
+  cursor: pointer;
+  font-weight: 500;
+  transition: background 0.2s;
+}
+
+.tab-btn:hover {
+  background: rgba(255, 255, 255, 0.25);
+}
+
+.tab-btn.active {
+  background: white;
+  color: var(--primary);
+  font-weight: 600;
+}
+
+/* Layout principal */
+.container {
+  max-width: 1440px;
+  margin: 1.5rem auto;
+  padding: 0 1.5rem;
+  display: flex;
+  flex-direction: column;
+  gap: 1.25rem;
+}
+
+.card {
+  background: var(--card-bg);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 1.25rem;
+  box-shadow: 0 1px 2px rgba(0,0,0,0.04);
+}
+
+.hidden {
+  display: none;
+}
+
+/* Controles */
+.controls-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(165px, 1fr));
+  gap: 0.85rem;
+  align-items: end;
+}
+
+.control-group {
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+}
+
+.control-group label {
+  font-size: 0.8rem;
+  font-weight: 600;
+  color: var(--muted);
+  text-transform: uppercase;
+}
+
+select, input[type="date"] {
+  padding: 0.45rem 0.6rem;
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  font-size: 0.95rem;
+  background: white;
+  color: var(--text);
+  max-width: 155px;
+}
+
+.info-group {
+  padding: 0.5rem 0.75rem;
+  background: var(--bg);
+  border-radius: 6px;
+  font-size: 0.9rem;
+  min-width: 0;
+}
+
+.desc-group {
+  grid-column: span 2;
+  overflow-wrap: anywhere;
+}
+
+.desc-group strong {
+  font-weight: 600;
+  line-height: 1.35;
+}
+
+.label-inline {
+  color: var(--muted);
+  margin-right: 0.4rem;
+}
+
+@media (max-width: 768px) {
+  .desc-group {
+    grid-column: span 1;
+  }
+
+  input[type="date"] {
+    max-width: 100%;
+  }
+}
+
+/* Banner de resultado */
+.result-banner {
+  background-color: var(--primary-light);
+  border-left: 4px solid var(--primary);
+  font-size: 1.05rem;
+  font-weight: 500;
+  color: var(--primary);
+}
+
+/* División inferior */
+.split-layout {
+  display: grid;
+  grid-template-columns: 1.15fr 1fr;
+  gap: 1.25rem;
+}
+
+@media (max-width: 1024px) {
+  .split-layout {
+    grid-template-columns: 1fr;
+  }
+}
+
+.panel-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 1rem;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+
+.panel-header h2 {
+  font-size: 1rem;
+  font-weight: 600;
+}
+
+.totals-pill, .badge {
+  font-size: 0.8rem;
+  background: var(--bg);
+  padding: 0.3rem 0.7rem;
+  border-radius: 999px;
+  font-weight: 600;
+  color: var(--text);
+}
+
+/* Tablas */
+.table-wrapper {
+  overflow-x: auto;
+  max-height: 60vh;
+  overflow-y: auto;
+}
+
+table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.875rem;
+}
+
+thead th {
+  position: sticky;
+  top: 0;
+  background: #f8fafc;
+  text-align: left;
+  padding: 0.65rem 0.75rem;
+  border-bottom: 2px solid var(--border);
+  font-weight: 600;
+  color: var(--muted);
+}
+
+tbody td {
+  padding: 0.6rem 0.75rem;
+  border-bottom: 1px solid var(--border);
+}
+
+.num {
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+
+/* Fila especial donde OpenDateTime está vacía (Resumen de IBKR) */
+tr.summary-row {
+  background-color: var(--highlight-row);
+  font-weight: 700;
+  border-top: 2px solid var(--highlight-border);
+  border-bottom: 2px solid var(--highlight-border);
+}
+
+/* ==========================================
+   ESTILO UNIFICADO (TIPO COMPRAS / MÓVIL)
+   ========================================== */
+
+.container {
+  max-width: 1440px;
+  width: 100%;
+  margin: 1.5rem auto;
+  padding: 0 1.5rem;
+}
+
+#view-compras,
+#view-ventas {
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  gap: 1.25rem;
+}
+
+#view-compras.hidden,
+#view-ventas.hidden {
+  display: none;
+}
+
+/* Mantiene el formato en dos líneas de los totales de Ventas sin desbordar la tarjeta */
+#ventas-filtered-totals {
+  border-radius: 8px;
+  line-height: 1.45;
+  padding: 0.45rem 0.85rem;
+  max-width: 100%;
+}
+
+/* Ligero ajuste de espaciado en tablas de Ventas para acomodar más columnas */
+#view-ventas th,
+#view-ventas td {
+  padding: 0.55rem 0.55rem;
+  font-size: 0.82rem;
+}
+
+@media (max-width: 768px) {
+  .container {
+    margin: 1rem auto;
+    padding: 0 0.85rem;
+  }
+
+  .navbar {
+    padding: 0.85rem 1rem;
+  }
+}

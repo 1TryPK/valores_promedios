@@ -1,0 +1,219 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Monitor de Costos Promedio y Ventas</title>
+  <link rel="stylesheet" href="style.css" />
+  <!-- PapaParse para leer los CSV de IBKR sin errores de comas internas -->
+  <script src="https://cdn.jsdelivr.net/npm/papaparse@5.4.1/papaparse.min.js"></script>
+</head>
+<body>
+
+  <!-- Barra de navegación superior -->
+  <header class="navbar">
+    <div class="nav-container">
+      <h1>Registro de Operaciones</h1>
+      <nav class="tabs">
+        <button id="tab-compras" class="tab-btn active" onclick="switchTab('compras')">Precios de Compra</button>
+        <button id="tab-ventas" class="tab-btn" onclick="switchTab('ventas')">Precios de Venta</button>
+      </nav>
+    </div>
+  </header>
+
+  <main class="container">
+    <!-- VISTA DE COMPRAS -->
+    <section id="view-compras">
+      
+      <!-- Panel de Controles (Equivalente a celdas A y B de tu Excel) -->
+      <div class="card controls-grid">
+        <div class="control-group">
+          <label for="select-fecha">Reporte (Fecha):</label>
+          <select id="select-fecha"></select>
+        </div>
+
+        <div class="control-group">
+          <label for="select-symbol">Symbol:</label>
+          <select id="select-symbol"></select>
+        </div>
+
+        <div class="control-group">
+          <label for="date-from">From:</label>
+          <input type="date" id="date-from" value="2000-01-01" />
+        </div>
+
+        <div class="control-group">
+          <label for="date-to">To:</label>
+          <input type="date" id="date-to" />
+        </div>
+
+        <div class="info-group desc-group">
+          <span class="label-inline">Description:</span>
+          <strong id="info-description">-</strong>
+        </div>
+
+        <div class="info-group">
+          <span class="label-inline">Currency:</span>
+          <strong id="info-currency">-</strong>
+        </div>
+      </div>
+
+      <!-- Banner de Resultado Dinámico (Tu fórmula de texto resumido) -->
+      <div class="card result-banner" id="result-banner">
+        Cargando datos del reporte...
+      </div>
+
+      <!-- Sección Inferior Dividida en Dos -->
+      <div class="split-layout">
+        
+        <!-- COLUMNA IZQUIERDA: Lista Filtrada por Rango de Fechas -->
+        <div class="card table-panel">
+          <div class="panel-header">
+            <h2>Compras en el Periodo (Filtrado)</h2>
+            <div class="totals-pill" id="filtered-totals">
+              Acciones: 0 | Costo Promedio: 0.00 | Total: 0.00
+            </div>
+          </div>
+          <div class="table-wrapper">
+            <table id="table-filtered">
+              <thead>
+                <tr>
+                  <th>OpenDateTime</th>
+                  <th class="num">Quantity</th>
+                  <th class="num">CostBasisPrice</th>
+                  <th class="num">CostBasisMoney</th>
+                </tr>
+              </thead>
+              <tbody></tbody>
+            </table>
+          </div>
+        </div>
+
+        <!-- COLUMNA DERECHA: Lista Completa del Symbol (con fila resumen sin OpenDateTime arriba) -->
+        <div class="card table-panel">
+          <div class="panel-header">
+            <h2>Historial Completo del Symbol</h2>
+            <span class="badge">Incluye fila total sin fecha</span>
+          </div>
+          <div class="table-wrapper">
+            <table id="table-all">
+              <thead>
+                <tr>
+                  <th>Symbol</th>
+                  <th>OpenDateTime</th>
+                  <th class="num">Quantity</th>
+                  <th class="num">CostBasisPrice</th>
+                  <th class="num">CostBasisMoney</th>
+                </tr>
+              </thead>
+              <tbody></tbody>
+            </table>
+          </div>
+        </div>
+
+      </div>
+    </section>
+
+<!-- VISTA DE VENTAS -->
+    <section id="view-ventas" class="hidden">
+
+      <!-- Panel de Controles de Ventas -->
+      <div class="card controls-grid">
+        <div class="control-group">
+          <label for="ventas-select-corte">Reporte / Corte:</label>
+          <select id="ventas-select-corte"></select>
+        </div>
+
+        <div class="control-group">
+          <label for="ventas-select-symbol">Symbol:</label>
+          <select id="ventas-select-symbol"></select>
+        </div>
+
+        <div class="control-group">
+          <label for="ventas-date-from">From:</label>
+          <input type="date" id="ventas-date-from" value="2016-01-01" />
+        </div>
+
+        <div class="control-group">
+          <label for="ventas-date-to">To:</label>
+          <input type="date" id="ventas-date-to" />
+        </div>
+
+        <div class="info-group desc-group">
+          <span class="label-inline">Description:</span>
+          <strong id="ventas-info-description">-</strong>
+        </div>
+
+        <div class="info-group">
+          <span class="label-inline">Currency:</span>
+          <strong id="ventas-info-currency">-</strong>
+        </div>
+      </div>
+
+      <!-- Banner de Resumen de Ventas -->
+      <div class="card result-banner" id="ventas-result-banner">
+        Cargando historial de ventas...
+      </div>
+
+      <!-- Sección Inferior Dividida en Dos -->
+      <div class="split-layout">
+
+        <!-- COLUMNA IZQUIERDA: Ventas Filtradas por Rango de Fechas -->
+        <div class="card table-panel">
+          <div class="panel-header">
+            <h2>Ventas en el Periodo (Filtrado)</h2>
+            <div class="totals-pill" id="ventas-filtered-totals">
+              <div>Vendidas: 0 | Proceeds: 0.00 | Net Gain: 0.00 | CostBasis: 0.00</div>
+              <div>Costo Prom: 0.0000 | Bruto Prom: 0.0000 | Neto Prom: 0.0000</div>
+            </div>
+          </div>
+          <div class="table-wrapper">
+            <table id="ventas-table-filtered">
+              <thead>
+                <tr>
+                  <th>DateTime</th>
+                  <th class="num">Quantity</th>
+                  <th class="num">TradePrice</th>
+                  <th class="num">Proceeds</th>
+                  <th class="num">Comm/Fee + Tax</th>
+                  <th class="num">Net Gain</th>
+                  <th class="num">CostBasis</th>
+                </tr>
+              </thead>
+              <tbody></tbody>
+            </table>
+          </div>
+        </div>
+
+        <!-- COLUMNA DERECHA: Historial Completo de Ventas del Symbol -->
+        <div class="card table-panel">
+          <div class="panel-header">
+            <h2>Historial Completo de Ventas</h2>
+            <span class="badge">Periódicos + Anuales</span>
+          </div>
+          <div class="table-wrapper">
+            <table id="ventas-table-all">
+              <thead>
+                <tr>
+                  <th>Symbol</th>
+                  <th>DateTime</th>
+                  <th class="num">Quantity</th>
+                  <th class="num">TradePrice</th>
+                  <th class="num">ClosePrice</th>
+                  <th class="num">Proceeds</th>
+                  <th class="num">Comm/Fee + Tax</th>
+                  <th class="num">CostBasis</th>
+                </tr>
+              </thead>
+              <tbody></tbody>
+            </table>
+          </div>
+        </div>
+
+      </div>
+    </section>
+  </main>
+
+  <script src="app.js"></script>
+</body>
+</html>
